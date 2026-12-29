@@ -71,7 +71,7 @@ $('#stop').onclick=()=>{t=null;ask++;out.set([]);draw();now.textContent='Stopped
 // Player: every sound is played at gain 1. The calibration is already in the files.
 const web=location.protocol!='file:'&&(window.AudioContext||window.webkitAudioContext);
 const out=web?(()=>{let c,t0=0;const cache=new Map(),on=new Map(),F=.06;
- const load=n=>{if(!cache.has(n)){cache.set(n,fetch('audio/'+n+'.wav').then(q=>{if(!q.ok)throw Error(q.status);return q.arrayBuffer()}).then(q=>new Promise((y,z)=>c.decodeAudioData(q,y,z))));cache.get(n).catch(()=>cache.delete(n));
+ const load=n=>{if(!cache.has(n)){cache.set(n,fetch(n+'.wav').then(q=>{if(!q.ok)throw Error(q.status);return q.arrayBuffer()}).then(q=>new Promise((y,z)=>c.decodeAudioData(q,y,z))));cache.get(n).catch(()=>cache.delete(n));
   if(cache.size>14)for(const k of cache.keys()){if(!on.has(k)&&k!=n){cache.delete(k);break}}}return cache.get(n)};
  return{wake(){if(!c){try{if(navigator.audioSession)navigator.audioSession.type='playback'}catch(e){}c=new web()}if(c.state!='running')c.resume()},
   async set(names){if(!c)return;const id=ask,bufs=await Promise.all(names.map(load));if(id!=ask)return;const T=c.currentTime+.02;if(!on.size)t0=T;
@@ -79,7 +79,7 @@ const out=web?(()=>{let c,t0=0;const cache=new Map(),on=new Map(),F=.06;
    names.forEach((n,i)=>{if(on.has(n))return;const s=c.createBufferSource(),g=c.createGain();s.buffer=bufs[i];s.loop=true;g.gain.setValueAtTime(0,T);g.gain.linearRampToValueAtTime(1,T+F);s.connect(g).connect(c.destination);s.start(T,(T-t0)%s.buffer.duration);on.set(n,{s,g})});return true},
   warm(names){names.forEach(n=>load(n).catch(()=>{}))},pos:()=>c&&on.size?((c.currentTime-t0)%10)/10:0,get names(){return[...on.keys()]},get ctx(){return c}}})()
 :(()=>{const e=[new Audio(),new Audio()];e.forEach(x=>{x.loop=true;x.preload='auto'});
- return{wake(){},async set(names){const id=ask,at=e[0].paused?0:e[0].currentTime;const w=e.map((x,i)=>{const n=names[i]||'';if(x.dataset.n==n)return;x.pause();x.dataset.n=n;if(!n)return;x.src='audio/'+n+'.wav';x.onloadedmetadata=()=>{try{x.currentTime=at%9.9}catch(z){}};return x.play()});
+ return{wake(){},async set(names){const id=ask,at=e[0].paused?0:e[0].currentTime;const w=e.map((x,i)=>{const n=names[i]||'';if(x.dataset.n==n)return;x.pause();x.dataset.n=n;if(!n)return;x.src=n+'.wav';x.onloadedmetadata=()=>{try{x.currentTime=at%9.9}catch(z){}};return x.play()});
   try{await Promise.all(w)}catch(z){if(z.name=='AbortError')return;throw z}return id==ask},warm(){},pos:()=>e[0].paused?0:e[0].currentTime/10,get names(){return e.map(x=>x.dataset.n).filter(Boolean)}}})();
 function draw(){const press=(s,v)=>all(s+' button').forEach(e=>e.setAttribute('aria-pressed',e.dataset.v==v));press('#rain',r);press('#pos',p);press('#bgs',b);
  $('#onoff').textContent=mix?'On':'Off';const a=L[`aur_${r}_${p}`],g=L['bg_'+b];
